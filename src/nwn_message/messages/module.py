@@ -50,6 +50,13 @@ class ModuleTime(m.Message):
     MINOR = 0x03
     DIRECTION = m.Direction.S2C
 
+    class TimeOfDayState(IntEnum):
+        UNKOWN = 0
+        DAY = 1
+        NIGHT = 2
+        DAWN = 3
+        DUSK = 4
+
     class _F(IntFlag):
         STATE = 0x01
         HOUR = 0x02
@@ -58,6 +65,13 @@ class ModuleTime(m.Message):
         YEAR = 0x10
 
     flags: Annotated[_F, m.MessageType.BYTE]
+    time_of_day_state: Annotated[m.Byte, m.IfFlag("flags", _F.STATE)]
+    time_into_transition: Annotated[
+        TimeOfDayState,
+        m.Dword,
+        m.IfFlag("flags", _F.STATE),
+        m.IfIn("time_of_day_state", {3, 4}),
+    ]
     hour: Annotated[m.Byte, m.IfFlag("flags", _F.HOUR)]
     day: Annotated[m.Byte, m.IfFlag("flags", _F.DAY)]
     month: Annotated[m.Byte, m.IfFlag("flags", _F.MONTH)]
