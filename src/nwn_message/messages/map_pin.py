@@ -51,7 +51,7 @@ class MapPinChangePin(m.Message):
 
     position: m.Vec3
     note: m.String
-    reference_number: m.Int
+    reference_number: m.Dword
 
 
 @dataclass(kw_only=True)
