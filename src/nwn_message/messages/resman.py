@@ -81,7 +81,7 @@ class ResmanSaveResources(m.Message):
     class Resource:
         name: m.ResRef
         restype: m.Short
-        operation: Annotated[ResourceOp, m.Dword]
+        operation: Annotated[ResourceOp, m.MessageType.DWORD]
 
         @dataclass(kw_only=True)
         class Store:
@@ -89,9 +89,10 @@ class ResmanSaveResources(m.Message):
             data: m.Void
             sha1: Annotated[m.SHA1, m.IfFlag("flags", ResourceOpFlag.STORE_NWSYNC)]
 
-        store: Annotated[Store, m.IfFlag("operation", ResourceOp.STORE)]
+        store: Annotated[Store, m.IfEq("operation", ResourceOp.STORE)]
 
-    resources: Annotated[list[Resource], m.SizePrefix.DWORD]
+    opaque: m.Dword
+    resources: Annotated[list[Resource], m.SizePrefix.WORD]
 
 
 @dataclass(kw_only=True)
