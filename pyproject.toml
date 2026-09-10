@@ -33,3 +33,8 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 exclude = ["src/nwn_message/codegen*"]
+
+[tool.ruff.lint]
+ignore =  [
+    "I001", # unsorted-imports
+]
