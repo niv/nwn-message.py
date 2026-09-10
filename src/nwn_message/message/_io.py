@@ -234,8 +234,11 @@ class Reader:
         return self._bytes(slen)
 
     def read_json(self, **_):
+        # Engine contract: json values are UTF-8 (Encoding::ToUTF8/FromUTF8 at the
+        # boundary); other wire strings are install codepage.
         self._read_canary(MessageType.JSON)
-        return json.loads(self.read_str())
+        slen = self._u32()
+        return json.loads(self._bytes(slen).decode("utf-8"))
 
     def read_object_id(self, **_) -> int:
         self._read_canary(MessageType.OBJECT_ID)
@@ -395,8 +398,11 @@ class Writer:
         self._buf += value
 
     def write_json(self, value, **_):
+        # Engine contract: json values are UTF-8.
         self._write_canary(MessageType.JSON)
-        self.write_str(json.dumps(value))
+        encoded = json.dumps(value).encode("utf-8")
+        self._u32(len(encoded))
+        self._buf += encoded
 
     def write_object_id(self, value: int, **_):
         self._write_canary(MessageType.OBJECT_ID)

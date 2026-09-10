@@ -191,7 +191,12 @@ Double = Annotated[float, MessageType.DOUBLE]
 ResRef = Annotated[str, MessageType.RESREF]
 String = Annotated[str, MessageType.STRING]
 Void = Annotated[bytes, MessageType.VOIDPTR, SizePrefix.DWORD]
-# [TODO] Json = Annotated[str, MessageType.JSON]
+# JSON frames its own DWORD length on the wire, so no SizePrefix is needed.
+# The wrapped type is Any because read_json returns the parsed value (dict/list/…).
+# Encoding: JSON payloads are the one UTF-8 island on the wire (the engine stores
+# json values as UTF-8 and converts at the boundary); every other wire string
+# (String/ResRef/LocStr) is the install codepage.
+Json = Annotated[Any, MessageType.JSON]
 
 
 ObjectId = Annotated[int, MessageType.OBJECT_ID]

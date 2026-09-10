@@ -423,7 +423,7 @@ def validate_annotation(annotation: type) -> MessageField:
         candidate_message_types.extend([build_type.default, build_type.then])
 
     type_map = {
-        str: [MessageType.STRING, MessageType.RESREF],
+        str: [MessageType.STRING, MessageType.RESREF, MessageType.JSON],
         int: [
             MessageType.CHAR,
             MessageType.BYTE,
@@ -449,6 +449,12 @@ def validate_annotation(annotation: type) -> MessageField:
 
     if message_type == MessageType.VOIDPTR and size_hint is None:
         raise TypeError(f"VOIDPTR must have SizeHint: {annotation}")
+
+    rt = real_type
+    while get_origin(rt) is Annotated:
+        rt = get_args(rt)[0]
+    if size_hint is not None and rt is not bytes and get_origin(rt) is not list:
+        raise TypeError(f"Size hint only valid for list or bytes: {annotation}")
 
     if real_type is list and size_hint is None and bitmask_conditioned_list is None:
         raise TypeError(
