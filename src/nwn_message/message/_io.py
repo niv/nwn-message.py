@@ -402,7 +402,7 @@ class Writer:
         self._write_canary(MessageType.OBJECT_ID)
         self._u32(value)
 
-    def write_locstr(self, value: "LocStr | str | int", **_):
+    def write_locstr(self, value: LocStr | str | int, **_):
         self._write_canary(MessageType.LOCSTRING)
         if isinstance(value, LocStr) and value.str_ref != STRREF_NONE:
             self._u8(1)  # is_strref
@@ -410,7 +410,9 @@ class Writer:
             self._u32(value.str_ref)
         elif isinstance(value, str):
             self._u8(0)  # is_strref = false
-            self.write_str(value)
+            encoded = value.encode(get_codepage())
+            self._u32(len(encoded))
+            self._buf += encoded
         elif isinstance(value, int):
             self._u8(1)  # is_strref
             self._u8(Gender.MALE.value)
