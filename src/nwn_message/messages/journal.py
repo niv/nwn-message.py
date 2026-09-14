@@ -131,21 +131,37 @@ class JournalFullUpdateEntry:
         full_update = bool(context.fields.get("full_update", False))
         kwargs = {"flags": flags, "plot_id": plot_id}
 
-        if full_update or flags & JournalUpdateFlag.SZNAME:
+        if full_update or flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.SZNAME
+        ):
             kwargs["name"] = rd.read_locstr()
-        if full_update or flags & JournalUpdateFlag.SZTEXT:
+        if full_update or flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.SZTEXT
+        ):
             kwargs["text"] = rd.read_locstr()
-        if full_update or flags & JournalUpdateFlag.NCALENDARDAY:
+        if full_update or flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.NCALENDARDAY
+        ):
             kwargs["calendar_day"] = rd.read_dword()
-        if full_update or flags & JournalUpdateFlag.NTIMEOFDAY:
+        if full_update or flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.NTIMEOFDAY
+        ):
             kwargs["time_of_day"] = rd.read_dword()
-        if full_update or flags & JournalUpdateFlag.NSTATE:
+        if full_update or flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.NSTATE
+        ):
             kwargs["state"] = rd.read_int()
-        if full_update or flags & JournalUpdateFlag.NPRIORITY:
+        if full_update or flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.NPRIORITY
+        ):
             kwargs["priority"] = rd.read_dword()
-        if full_update or flags & JournalUpdateFlag.NPICTUREINDEX:
+        if full_update or flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.NPICTUREINDEX
+        ):
             kwargs["picture_index"] = rd.read_word()
-        if full_update or flags & JournalUpdateFlag.BQUESTCOMPLETED:
+        if full_update or flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.BQUESTCOMPLETED
+        ):
             kwargs["quest_completed"] = rd.read_bool()
 
         return cls(**kwargs)
@@ -159,21 +175,37 @@ class JournalFullUpdateEntry:
 
         full_update = bool(context.fields.get("full_update", False))
 
-        if full_update or self.flags & JournalUpdateFlag.SZNAME:
+        if full_update or self.flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.SZNAME
+        ):
             wr.write_locstr(self.name)
-        if full_update or self.flags & JournalUpdateFlag.SZTEXT:
+        if full_update or self.flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.SZTEXT
+        ):
             wr.write_locstr(self.text)
-        if full_update or self.flags & JournalUpdateFlag.NCALENDARDAY:
+        if full_update or self.flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.NCALENDARDAY
+        ):
             wr.write_dword(self.calendar_day)
-        if full_update or self.flags & JournalUpdateFlag.NTIMEOFDAY:
+        if full_update or self.flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.NTIMEOFDAY
+        ):
             wr.write_dword(self.time_of_day)
-        if full_update or self.flags & JournalUpdateFlag.NSTATE:
+        if full_update or self.flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.NSTATE
+        ):
             wr.write_int(self.state)
-        if full_update or self.flags & JournalUpdateFlag.NPRIORITY:
+        if full_update or self.flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.NPRIORITY
+        ):
             wr.write_dword(self.priority)
-        if full_update or self.flags & JournalUpdateFlag.NPICTUREINDEX:
+        if full_update or self.flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.NPICTUREINDEX
+        ):
             wr.write_word(self.picture_index)
-        if full_update or self.flags & JournalUpdateFlag.BQUESTCOMPLETED:
+        if full_update or self.flags & (
+            JournalUpdateFlag.FULLUPDATE | JournalUpdateFlag.BQUESTCOMPLETED
+        ):
             wr.write_bool(self.quest_completed)
 
 
