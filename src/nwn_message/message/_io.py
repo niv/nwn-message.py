@@ -41,7 +41,7 @@ class Reader:
     The routing prefix is NOT expected here; the caller is responsible.
     """
 
-    def __init__(self, data: bytes | bytearray, context: Context):
+    def __init__(self, data: bytes | bytearray | memoryview, context: Context):
         self._buf = memoryview(data)
         self._pos = 0
         self.context = context

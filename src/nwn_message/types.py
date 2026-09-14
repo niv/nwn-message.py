@@ -54,7 +54,7 @@ class LocStr(str):
     you need to pass a StrRef object with only the tlk entry set.
     """
 
-    __slots__ = ("gender", "str_ref", "sound_resref", "sound_length", "_locked")
+    __slots__ = ("_locked", "gender", "sound_length", "sound_resref", "str_ref")
 
     def __new__(
         cls,

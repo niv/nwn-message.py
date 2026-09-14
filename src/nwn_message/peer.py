@@ -115,7 +115,7 @@ class Peer(abc.ABC):
                 message.MessagePrefix.PLAYER_CLIENT_TO_SERVER, self.context
             )
         else:
-            raise ValueError(f"Unsupported payload type: {type(data)}")
+            raise TypeError(f"Unsupported payload type: {type(data)}")
         await self.send_bytes(payload)
 
     @abc.abstractmethod

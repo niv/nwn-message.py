@@ -4,7 +4,7 @@ import logging
 import struct
 from dataclasses import is_dataclass
 from enum import Enum
-from typing import Annotated, Any, ClassVar, Self, Type, get_args, get_origin
+from typing import Annotated, Any, ClassVar, Self, get_args, get_origin
 
 from nwn_message.context import Context
 from nwn_message.errors import ReadOverrunError, UnknownHeaderError
@@ -161,7 +161,7 @@ def read(data: bytes | bytearray | memoryview, context: Context) -> Message:
         prefix = data[0:1]
         major = data[1]
         minor = data[2]
-        direction = _PREFIX_TO_DIRECTION.get(prefix, Direction.C2S)
+        direction = _PREFIX_TO_DIRECTION.get(bytes(prefix), Direction.C2S)
         message_cls = REGISTRY[(major, minor, direction)]
     except KeyError as e:
         raise UnknownHeaderError(f"Unknown message: {data[0:3]}") from e
@@ -206,9 +206,8 @@ def read_annotated_value(ty, rd: Reader, context: Context, if_missing: Any) -> A
         if not cond.cb(context):
             return if_missing
 
-    if anno.bool_prefix:
-        if not rd.read_bool():
-            return if_missing
+    if anno.bool_prefix and not rd.read_bool():
+        return if_missing
 
     effective_message_type = anno.message_type
     if anno.build_type is not None:
@@ -331,7 +330,7 @@ def read_annotated_value(ty, rd: Reader, context: Context, if_missing: Any) -> A
     return rd.read_typed(effective_message_type)
 
 
-def write_annotated_value(val: Any, ty: Type, wr: Writer, context: Context) -> None:
+def write_annotated_value(val: Any, ty: type, wr: Writer, context: Context) -> None:
     anno = validate_annotation(ty)
 
     for cond in anno.conditionals:
