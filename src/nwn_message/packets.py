@@ -100,9 +100,9 @@ class BNXI(Packet, head=b"BNXI"):
     player_name: str
     public_key: str
     legacy_public_key: str = ""
-    language: Language = get_language()
+    language: Language = field(default_factory=get_language)
     connection_type: ConnectionType
-    platform: Platform = detect_platform()
+    platform: Platform = field(default_factory=detect_platform)
     build_number: str = ""
     build_revision: str = ""
     build_postfix: str = ""
@@ -372,7 +372,7 @@ class BNDR(Packet, head=b"BNDR"):
 class BNCS(Packet, head=b"BNCS"):
     connection_type: ConnectionType
     # expansion_pack_info: int
-    player_language: Language = get_language()
+    player_language: Language = field(default_factory=get_language)
     player_name: str
     cd_key: str
     app_id: int = 0
@@ -382,7 +382,7 @@ class BNCS(Packet, head=b"BNCS"):
     git_commit: str = ""
     legacy_cd_key: str = ""
     psid: str = field(repr=False, default="")
-    platform: Platform = detect_platform()
+    platform: Platform = field(default_factory=detect_platform)
 
     @classmethod
     def parse(cls, reader: PacketReader, context: Context) -> Self:
