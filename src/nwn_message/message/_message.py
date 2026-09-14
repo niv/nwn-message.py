@@ -104,12 +104,18 @@ class Message:
         return ()
 
     @classmethod
+    def read(cls, rd: Reader, context: Context) -> Self:
+        """Default parser: decode this dataclass message field by field."""
+        return read_dataclass(cls, rd, context)
+
+    def write(self, wr: Writer, context: Context) -> None:
+        """Default serializer: encode this dataclass message field by field."""
+        write_dataclass(self, wr, context)
+
+    @classmethod
     def parse(cls, data: bytes | bytearray | memoryview, context: Context) -> Self:
         with Reader(data, context) as reader:
-            if hasattr(cls, "read") and callable(fn := getattr(cls, "read")):
-                obj = fn(reader, context)
-            else:
-                obj = read_dataclass(cls, reader, context)
+            obj = cls.read(reader, context)
 
             if not reader.at_end:
                 logger.warning(
@@ -128,10 +134,7 @@ class Message:
                     f"direction is {self.DIRECTION.value}"
                 )
         out = Writer(context)
-        if hasattr(self, "write") and callable(fn := getattr(self, "write")):
-            fn(out, context)
-        else:
-            write_dataclass(self, out, context)
+        self.write(out, context)
 
         return (
             prefix.value + struct.pack("<BB", self.MAJOR, self.MINOR) + out.getvalue()
@@ -491,7 +494,7 @@ def read_dataclass(cls, rd: Reader, context: Context) -> Any:
 
 
 def write_dataclass(obj: Any, wr: Writer, context: Context) -> None:
-    if hasattr(obj, "write") and callable(fn := getattr(obj, "write")):
+    if "write" in type(obj).__dict__ and callable(fn := obj.write):
         fn(wr, context)
         return
 
