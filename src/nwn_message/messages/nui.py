@@ -14,7 +14,7 @@ class NuiCreateWindow(m.Message):
     window_id: m.String
     type: m.Int
     resref: Annotated[m.ResRef, m.IfEq("type", 0)] = ""
-    data: Annotated[m.Void | None, m.IfEq("type", 1)] = None
+    data: Annotated[m.Json | None, m.IfEq("type", 1)] = None
 
 
 @dataclass(kw_only=True)
@@ -32,7 +32,7 @@ class NuiEventEntry:
     event: m.String
     element: m.String
     array_index: m.Int
-    payload: m.Void
+    payload: m.Json
 
 
 @dataclass(kw_only=True)
@@ -48,16 +48,33 @@ class NuiEvents(m.Message):
 class NuiBindEntry:
     token: m.Int
     bind: m.String
-    value: m.Void
-    array_index: m.Int = 0
+    value: m.Json
 
 
 @dataclass(kw_only=True)
 class NuiBinds(m.Message):
     MAJOR = 0x37
     MINOR = 0x04
+    DIRECTION = m.Direction.S2C
 
     binds: Annotated[list[NuiBindEntry], m.SizePrefix.INT]
+
+
+@dataclass(kw_only=True)
+class NuiBindEntryC2S:
+    token: m.Int
+    bind: m.String
+    value: m.Json
+    array_index: m.Int
+
+
+@dataclass(kw_only=True)
+class NuiBindsC2S(m.Message):
+    MAJOR = 0x37
+    MINOR = 0x04
+    DIRECTION = m.Direction.C2S
+
+    binds: Annotated[list[NuiBindEntryC2S], m.SizePrefix.INT]
 
 
 @dataclass(kw_only=True)
@@ -68,4 +85,4 @@ class NuiSetLayout(m.Message):
 
     token: m.Int
     element: m.String
-    data: m.Void
+    data: m.Json
