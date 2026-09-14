@@ -1,7 +1,8 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 from types import NoneType
-from typing import Annotated, Any, Callable, NamedTuple, Union, get_args, get_origin
+from typing import Annotated, Any, NamedTuple, Union, get_args, get_origin
 
 from ..context import Context
 from ._io import MessageType
@@ -165,7 +166,7 @@ class IfBuild(If):
     """
 
     def __init__(self, build: int, patch: int, postfix: int):
-        super().__init__(lambda context: context.peer.satisfies(build, patch, postfix))
+        super().__init__(lambda context: context.satisfies(build, patch, postfix))
 
 
 class IfTwoDA(If):
@@ -189,9 +190,7 @@ class IfNotBuild(If):
     """
 
     def __init__(self, build: int, patch: int, postfix: int):
-        super().__init__(
-            lambda context: not context.peer.satisfies(build, patch, postfix)
-        )
+        super().__init__(lambda context: not context.satisfies(build, patch, postfix))
 
 
 class IfIn(If):

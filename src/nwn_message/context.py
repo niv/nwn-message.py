@@ -33,6 +33,12 @@ class Context(ABC):
         self.peer = peer
         self._hack_is_trap = {}
 
+    def satisfies(self, build: int, patch: int, postfix: int) -> bool:
+        """
+        Check if the remote peer's version is compatible with the given version.
+        """
+        return self.peer.satisfies(build, patch, postfix)
+
     # TODO: revisit to see if REALLY needed or just in a handful of places
     @abstractmethod
     def twoda_row_count(self, twoda: str) -> int:
