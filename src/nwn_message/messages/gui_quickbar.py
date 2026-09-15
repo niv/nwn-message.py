@@ -80,6 +80,26 @@ class ButtonItem:
 
 
 @dataclass(kw_only=True)
+class ButtonItemC2S:
+    object_id: m.ObjectId
+    property_id: m.Int
+    has_secondary: m.Bool
+    secondary_id: Annotated[m.ObjectId, m.IfEq("has_secondary", True)]
+
+
+@dataclass(kw_only=True)
+class ButtonItemPropertyCastSpell:
+    @dataclass(kw_only=True)
+    class Payload:
+        object_id: m.ObjectId
+        item: ItemAppearanceAndProps
+        cast_property_index: m.Byte
+
+    primary: Annotated[Payload, m.BoolPrefix()]
+    secondary: Annotated[Payload, m.BoolPrefix()]
+
+
+@dataclass(kw_only=True)
 class ButtonSpell:
     multi_class: m.Byte
     spell_id: m.Dword
@@ -305,6 +325,8 @@ class ButtonDMGiveChaotic:
 _ALL_BUTTON_CLASSES = (
     ButtonEmpty
     | ButtonItem
+    | ButtonItemC2S
+    | ButtonItemPropertyCastSpell
     | ButtonSpell
     | ButtonDialog
     | ButtonAttack
@@ -349,58 +371,67 @@ _ALL_BUTTON_CLASSES = (
     | ButtonDMGiveChaotic
 )
 
+_BUTTON_LUT: dict[int, type] = {
+    ButtonObjectType.EMPTY: ButtonEmpty,
+    ButtonObjectType.ITEM: ButtonItem,
+    ButtonObjectType.SPELL: ButtonSpell,
+    ButtonObjectType.SKILL: ButtonSkill,
+    ButtonObjectType.FEAT: ButtonFeat,
+    ButtonObjectType.DIALOG: ButtonDialog,
+    ButtonObjectType.ATTACK: ButtonAttack,
+    ButtonObjectType.EMOTE: ButtonEmote,
+    ButtonObjectType.ITEM_PROPERTY_CASTSPELL: ButtonItemPropertyCastSpell,
+    ButtonObjectType.MODE_TOGGLE: ButtonModeToggle,
+    ButtonObjectType.DM_CREATE_CREATURE: ButtonDMCreateCreature,
+    ButtonObjectType.DM_CREATE_ITEM: ButtonDMCreateItem,
+    ButtonObjectType.DM_CREATE_ENCOUNTER: ButtonDMCreateEncounter,
+    ButtonObjectType.DM_CREATE_WAYPOINT: ButtonDMCreateWaypoint,
+    ButtonObjectType.DM_CREATE_TRIGGER: ButtonDMCreateTrigger,
+    ButtonObjectType.DM_CREATE_PORTAL: ButtonDMCreatePortal,
+    ButtonObjectType.DM_CREATE_PLACEABLE: ButtonDMCreatePlaceable,
+    ButtonObjectType.COMMAND_LINE: ButtonCommandLine,
+    ButtonObjectType.DM_MAKEINVULNERABLE: ButtonDMMakeInvulnerable,
+    ButtonObjectType.DM_FORCEREST: ButtonDMForceRest,
+    ButtonObjectType.DM_GOTO: ButtonDMGoto,
+    ButtonObjectType.DM_HEAL: ButtonDMHeal,
+    ButtonObjectType.DM_KILL: ButtonDMKill,
+    ButtonObjectType.DM_POSSESS: ButtonDMPossess,
+    ButtonObjectType.DM_IMPERSONATE: ButtonDMImpersonate,
+    ButtonObjectType.DM_GIVEGOLD: ButtonDMGiveGold,
+    ButtonObjectType.DM_TAKEGOLD: ButtonDMTakeGold,
+    ButtonObjectType.DM_GIVEITEM: ButtonDMGiveItem,
+    ButtonObjectType.DM_TAKEITEM: ButtonDMTakeItem,
+    ButtonObjectType.DM_GIVEXP: ButtonDMGiveXP,
+    ButtonObjectType.DM_TAKEXP: ButtonDMTakeXP,
+    ButtonObjectType.DM_GIVELEVEL: ButtonDMGiveLevel,
+    ButtonObjectType.DM_TAKELEVEL: ButtonDMTakeLevel,
+    ButtonObjectType.DM_LIMBO: ButtonDMLimbo,
+    ButtonObjectType.DM_TOGGLEAI: ButtonDMToggleAI,
+    ButtonObjectType.ROLLDIE: ButtonRollDie,
+    ButtonObjectType.POSSESS_FAMILIAR: ButtonPossessFamiliar,
+    ButtonObjectType.ASSOCIATE_COMMAND: ButtonAssociateCommand,
+    ButtonObjectType.EXAMINE: ButtonExamine,
+    ButtonObjectType.BARTER: ButtonBarter,
+    ButtonObjectType.QUICK_CHAT: ButtonQuickChat,
+    ButtonObjectType.CANCELPOLYMORPH: ButtonCancelPolymorph,
+    ButtonObjectType.SPELLLIKEABILITY: ButtonSpellLikeAbility,
+    ButtonObjectType.DM_GIVEGOOD: ButtonDMGiveGood,
+    ButtonObjectType.DM_GIVEEVIL: ButtonDMGiveEvil,
+    ButtonObjectType.DM_GIVELAWFUL: ButtonDMGiveLawful,
+    ButtonObjectType.DM_GIVECHAOTIC: ButtonDMGiveChaotic,
+}
+
 Button = Annotated[
     _ALL_BUTTON_CLASSES,
+    m.Tagged(m.MessageType.BYTE, _BUTTON_LUT),
+]
+
+# C2S quickbar buttons share every layout except ITEM, which has no appearance.
+ButtonC2S = Annotated[
+    _ALL_BUTTON_CLASSES | ButtonItemC2S,
     m.Tagged(
         m.MessageType.BYTE,
-        {
-            ButtonObjectType.EMPTY: ButtonEmpty,
-            ButtonObjectType.ITEM: ButtonItem,
-            ButtonObjectType.SPELL: ButtonSpell,
-            ButtonObjectType.SKILL: ButtonSkill,
-            ButtonObjectType.FEAT: ButtonFeat,
-            ButtonObjectType.DIALOG: ButtonDialog,
-            ButtonObjectType.ATTACK: ButtonAttack,
-            ButtonObjectType.EMOTE: ButtonEmote,
-            ButtonObjectType.MODE_TOGGLE: ButtonModeToggle,
-            ButtonObjectType.DM_CREATE_CREATURE: ButtonDMCreateCreature,
-            ButtonObjectType.DM_CREATE_ITEM: ButtonDMCreateItem,
-            ButtonObjectType.DM_CREATE_ENCOUNTER: ButtonDMCreateEncounter,
-            ButtonObjectType.DM_CREATE_WAYPOINT: ButtonDMCreateWaypoint,
-            ButtonObjectType.DM_CREATE_TRIGGER: ButtonDMCreateTrigger,
-            ButtonObjectType.DM_CREATE_PORTAL: ButtonDMCreatePortal,
-            ButtonObjectType.DM_CREATE_PLACEABLE: ButtonDMCreatePlaceable,
-            ButtonObjectType.COMMAND_LINE: ButtonCommandLine,
-            ButtonObjectType.DM_MAKEINVULNERABLE: ButtonDMMakeInvulnerable,
-            ButtonObjectType.DM_FORCEREST: ButtonDMForceRest,
-            ButtonObjectType.DM_GOTO: ButtonDMGoto,
-            ButtonObjectType.DM_HEAL: ButtonDMHeal,
-            ButtonObjectType.DM_KILL: ButtonDMKill,
-            ButtonObjectType.DM_POSSESS: ButtonDMPossess,
-            ButtonObjectType.DM_IMPERSONATE: ButtonDMImpersonate,
-            ButtonObjectType.DM_GIVEGOLD: ButtonDMGiveGold,
-            ButtonObjectType.DM_TAKEGOLD: ButtonDMTakeGold,
-            ButtonObjectType.DM_GIVEITEM: ButtonDMGiveItem,
-            ButtonObjectType.DM_TAKEITEM: ButtonDMTakeItem,
-            ButtonObjectType.DM_GIVEXP: ButtonDMGiveXP,
-            ButtonObjectType.DM_TAKEXP: ButtonDMTakeXP,
-            ButtonObjectType.DM_GIVELEVEL: ButtonDMGiveLevel,
-            ButtonObjectType.DM_TAKELEVEL: ButtonDMTakeLevel,
-            ButtonObjectType.DM_LIMBO: ButtonDMLimbo,
-            ButtonObjectType.DM_TOGGLEAI: ButtonDMToggleAI,
-            ButtonObjectType.ROLLDIE: ButtonRollDie,
-            ButtonObjectType.POSSESS_FAMILIAR: ButtonPossessFamiliar,
-            ButtonObjectType.ASSOCIATE_COMMAND: ButtonAssociateCommand,
-            ButtonObjectType.EXAMINE: ButtonExamine,
-            ButtonObjectType.BARTER: ButtonBarter,
-            ButtonObjectType.QUICK_CHAT: ButtonQuickChat,
-            ButtonObjectType.CANCELPOLYMORPH: ButtonCancelPolymorph,
-            ButtonObjectType.SPELLLIKEABILITY: ButtonSpellLikeAbility,
-            ButtonObjectType.DM_GIVEGOOD: ButtonDMGiveGood,
-            ButtonObjectType.DM_GIVEEVIL: ButtonDMGiveEvil,
-            ButtonObjectType.DM_GIVELAWFUL: ButtonDMGiveLawful,
-            ButtonObjectType.DM_GIVECHAOTIC: ButtonDMGiveChaotic,
-        },
+        {**_BUTTON_LUT, ButtonObjectType.ITEM: ButtonItemC2S},
     ),
 ]
 
@@ -409,6 +440,7 @@ Button = Annotated[
 class GuiQuickbarSetAllButtons(m.Message):
     MAJOR = 0x1E
     MINOR = 0x01
+    DIRECTION = m.Direction.S2C
 
     slots: Annotated[list[Button], m.FixedSizeHint(36)]
 
@@ -417,6 +449,17 @@ class GuiQuickbarSetAllButtons(m.Message):
 class GuiQuickbarSetButton(m.Message):
     MAJOR = 0x1E
     MINOR = 0x02
+    DIRECTION = m.Direction.S2C
 
     button: m.Byte
     slot: Button
+
+
+@dataclass(kw_only=True)
+class GuiQuickbarSetButtonC2S(m.Message):
+    MAJOR = 0x1E
+    MINOR = 0x02
+    DIRECTION = m.Direction.C2S
+
+    button: m.Byte
+    slot: ButtonC2S
