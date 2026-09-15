@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from enum import IntFlag
+from enum import IntEnum, IntFlag
 from typing import Annotated
 
 from .. import message as m
@@ -20,6 +20,68 @@ class VisualEffectUpdate:
         IfTwoDA("effect_id", "visualeffects", "Type_FD", {"P", "B"}),
     ]
     vt: VisualTransformData
+
+
+class UiDiscoveryMask(IntFlag):
+    NONE = 0
+    HILITE_MOUSEOVER = 0x0001
+    HILITE_TAB = 0x0002
+    TEXTBUBBLE_MOUSEOVER = 0x0004
+    TEXTBUBBLE_TAB = 0x0008
+    DEFAULT = HILITE_MOUSEOVER | HILITE_TAB | TEXTBUBBLE_MOUSEOVER | TEXTBUBBLE_TAB
+
+
+class TextBubbleOverrideType(IntEnum):
+    NONE = 0
+    REPLACE = 1
+    PREPEND = 2
+    APPEND = 3
+
+
+class AssociateState(IntFlag):
+    ACTIVE_DETECT = 0x0001
+    STEALTH_ACTIVATED = 0x0002
+    ACTIVE_PARRY = 0x0004
+    ACTIVE_POWER_ATTACK = 0x0008
+    ACTIVE_IMPROVED_POWER_ATTACK = 0x0010
+    ACTIVE_FLURRY_OF_BLOWS = 0x0020
+    ACTIVE_RAPID_SHOT = 0x0040
+    ACTIVE_COUNTERSPELL = 0x0080
+    ACTIVE_EXPERTISE = 0x0100
+    ACTIVE_IMPROVED_EXPERTISE = 0x0200
+    ACTIVE_DEFENSIVE_CASTING = 0x0400
+    ACTIVE_DIRTY_FIGHTING = 0x0800
+    ACTIVE_DEFENSIVE_STANCE = 0x1000
+
+
+class AIStateAction(IntEnum):
+    MODE_READY = 0
+    MODE_MOVEMENT = 1
+    MODE_COMBAT = 2
+    MODE_COUNTERSPELL = 3
+    TASK_PICKUPITEM = 10
+    TASK_DROPITEM = 11
+    TASK_EQUIPITEM = 12
+    TASK_UNEQUIPITEM = 13
+    TASK_CASTINGSPELL = 14
+    TASK_OPENOBJECT = 15
+    TASK_CLOSEOBJECT = 16
+    TASK_DISABLETRAP = 17
+    TASK_RECOVERTRAP = 18
+    TASK_FLAGTRAP = 19
+    TASK_EXAMINETRAP = 20
+    TASK_SETTRAP = 21
+    TASK_GIVEITEM = 22
+    TASK_TAKEITEM = 23
+    TASK_OPENLOCK = 24
+    TASK_LOCK = 25
+    TASK_USEOBJECT = 26
+    TASK_ANIMALEMPATHY = 27
+    TASK_REST = 28
+    TASK_PICKPOCKET = 29
+    TASK_HEAL = 30
+    TASK_SIT = 31
+    TASK_BARTER = 32
 
 
 class GameObjUpdateType(IntFlag):

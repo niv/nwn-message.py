@@ -9,7 +9,11 @@ from ..net_types import VisualTransformData
 from ..types import ObjectType
 from .game_obj_update_animation import AnimTypeData
 from .game_obj_update_shared import (
+    AIStateAction,
+    AssociateState,
     GameObjUpdateType,
+    TextBubbleOverrideType,
+    UiDiscoveryMask,
     VisualEffectUpdate,
 )
 
@@ -111,14 +115,14 @@ class MaterialShaderParamType(IntEnum):
 
 @dataclass(kw_only=True)
 class MaterialShaderParam:
-    material: m.ResRef
-    param: m.ResRef
     type: Annotated[MaterialShaderParamType, m.MessageType.BYTE]
     int_val: Annotated[m.Int, m.IfEq("type", MaterialShaderParamType.INTEGER)]
     vec_val: Annotated[
         tuple[m.Float, m.Float, m.Float, m.Float],
         m.IfEq("type", MaterialShaderParamType.VEC4),
     ]
+    material: m.String
+    param: m.String
 
 
 @dataclass(kw_only=True)
@@ -183,7 +187,7 @@ class NewPartyMemberName:
 class PCPartyStatus:
     @dataclass(kw_only=True)
     class InvitedBy:
-        inviter_id: m.Dword
+        inviter_id: m.ObjectId
         inviter_first: m.LocStr
         inviter_last: m.LocStr
 
@@ -278,8 +282,16 @@ class GameObjUpdateObjListUpdateCreature(GameObjUpdateObjListUpdate):
     cursor: Annotated[m.Int, m.IfFlag("flags", F.OBJECT_UI_FEEDBACK_FLAG)]
 
     useable: Annotated[m.Bool, m.IfFlag("flags", F.OBJECT_UI_FEEDBACK_FLAG)]
-    discovery_mask: Annotated[m.Int, m.IfFlag("flags", F.OBJECT_UI_FEEDBACK_FLAG)]
-    bubble_type: Annotated[m.Int, m.IfFlag("flags", F.OBJECT_UI_FEEDBACK_FLAG)]
+    discovery_mask: Annotated[
+        UiDiscoveryMask,
+        m.MessageType.INT,
+        m.IfFlag("flags", F.OBJECT_UI_FEEDBACK_FLAG),
+    ]
+    bubble_type: Annotated[
+        TextBubbleOverrideType,
+        m.MessageType.INT,
+        m.IfFlag("flags", F.OBJECT_UI_FEEDBACK_FLAG),
+    ]
     bubble_text: Annotated[m.String, m.IfFlag("flags", F.OBJECT_UI_FEEDBACK_FLAG)]
 
     textures: Annotated[
@@ -309,12 +321,16 @@ class GameObjUpdateObjListUpdateCreature(GameObjUpdateObjListUpdate):
     ]
 
     ai_state: Annotated[m.Word, m.IfFlag("flags", F.CREATURE_AISTATE_FLAG)]
-    ai_action: Annotated[m.Byte, m.IfFlag("flags", F.CREATURE_AISTATE_FLAG)]
+    ai_action: Annotated[
+        AIStateAction, m.MessageType.BYTE, m.IfFlag("flags", F.CREATURE_AISTATE_FLAG)
+    ]
     ai_activities: Annotated[m.Word, m.IfFlag("flags", F.CREATURE_AISTATE_FLAG)]
     ai_reaction: Annotated[m.Byte, m.IfFlag("flags", F.CREATURE_AISTATE_FLAG)]
     in_combat: Annotated[m.Bool, m.IfFlag("flags", F.CREATURE_AISTATE_FLAG)]
     combat_target_id: Annotated[
-        m.ObjectId, m.IfFlag("flags", F.CREATURE_AISTATE_FLAG), m.IfEq("ai_action", 2)
+        m.ObjectId,
+        m.IfFlag("flags", F.CREATURE_AISTATE_FLAG),
+        m.IfEq("ai_action", AIStateAction.MODE_COMBAT),
     ]
 
     walk_rate: Annotated[m.Float, m.IfFlag("flags", F.CREATURE_MOVE_RATE_FLAG)]
@@ -349,7 +365,9 @@ class GameObjUpdateObjListUpdateCreature(GameObjUpdateObjListUpdate):
     ]
 
     associate_state: Annotated[
-        m.Word, m.IfFlag("flags", F.CREATURE_ASSOCIATE_STATE_FLAG)
+        AssociateState,
+        m.MessageType.WORD,
+        m.IfFlag("flags", F.CREATURE_ASSOCIATE_STATE_FLAG),
     ]
 
     damage_level: Annotated[m.Byte, m.IfFlag("flags", F.CREATURE_DAMAGE_LEVEL_FLAG)]
@@ -367,7 +385,7 @@ class GameObjUpdateObjListUpdateCreature(GameObjUpdateObjListUpdate):
 class GameObjUpdateObjListUpdateGeneric(GameObjUpdateObjListUpdate):
     object_type: ObjectType
     object_id: int
-    flags: int
+    flags: GameObjUpdateType
 
     position: m.Vec3 | None = None
     orientation: OrientationUpdate | None = None
@@ -509,17 +527,14 @@ class GameObjUpdateObjListUpdateGeneric(GameObjUpdateObjListUpdate):
             params = self.shader_params or []
             wr.write_word(len(params))
             for p in params:
-                wr.write_resref(p.material)
-                wr.write_resref(p.param)
                 wr.write_byte(int(p.type))
                 if p.type == MaterialShaderParamType.INTEGER:
                     wr.write_int(p.int_val)
                 elif p.type == MaterialShaderParamType.VEC4:
-                    v0, v1, v2, v3 = p.vec_val
-                    wr.write_float(v0)
-                    wr.write_float(v1)
-                    wr.write_float(v2)
-                    wr.write_float(v3)
+                    for v in p.vec_val:
+                        wr.write_float(v)
+                wr.write_str(p.material)
+                wr.write_str(p.param)
 
         if flags & F.OBJECT_PORTRAIT_FLAG:
             wr.write_word(self.portrait_id)
