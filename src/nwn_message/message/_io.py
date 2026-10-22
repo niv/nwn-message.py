@@ -205,7 +205,10 @@ class Reader:
     # Server already clamped; receive the full-precision float directly.
     def read_float_lim(self, mn: float, mx: float, **_) -> float:
         self._read_canary(MessageType.FLOAT)
-        return self.read_float()
+        self._need(4)
+        (v,) = struct.unpack_from("<f", self._buf, self._pos)
+        self._pos += 4
+        return v
 
     def read_double(self, **_) -> float:
         self._read_canary(MessageType.DOUBLE)
@@ -216,7 +219,10 @@ class Reader:
 
     def read_double_lim(self, mn: float, mx: float, **_) -> float:
         self._read_canary(MessageType.DOUBLE)
-        return self.read_double()
+        self._need(8)
+        (v,) = struct.unpack_from("<d", self._buf, self._pos)
+        self._pos += 8
+        return v
 
     def read_resref(self, **_) -> str:
         self._read_canary(MessageType.RESREF)
@@ -368,7 +374,7 @@ class Writer:
     # Ranged: clamp to [mn, mx] before writing; full IEEE 754 on wire.
     def write_float_lim(self, value: float, mn: float, mx: float, **_):
         self._write_canary(MessageType.FLOAT)
-        self.write_float(max(mn, min(mx, value)))
+        self._buf += struct.pack("<f", max(mn, min(mx, value)))
 
     def write_double(self, value: float, **_):
         self._write_canary(MessageType.DOUBLE)
@@ -376,7 +382,7 @@ class Writer:
 
     def write_double_lim(self, value: float, mn: float, mx: float, **_):
         self._write_canary(MessageType.DOUBLE)
-        self.write_double(max(mn, min(mx, value)))
+        self._buf += struct.pack("<d", max(mn, min(mx, value)))
 
     def write_resref(self, value: str, **_):
         self._write_canary(MessageType.RESREF)
