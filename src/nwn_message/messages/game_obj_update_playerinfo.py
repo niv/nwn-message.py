@@ -57,7 +57,6 @@ class LevelUpInfo:
     companion_type: m.Int
     companion_name: m.String
     starting_package_new: m.Dword
-    starting_package_old: m.Byte
     multiclass_level: m.Byte
 
 
