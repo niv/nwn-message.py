@@ -369,16 +369,16 @@ def write_annotated_value(val: Any, ty: type, wr: Writer, context: Context) -> N
         size_hint_value = anno.size_hint.size
         if val is None:
             raise ValueError(f"Fixed-size field cannot be None: {ty}")
-        assert (
-            len(val) == size_hint_value
-        ), f"Expected fixed size {size_hint_value}, got {len(val)}"
+        assert len(val) == size_hint_value, (
+            f"Expected fixed size {size_hint_value}, got {len(val)}"
+        )
     elif isinstance(anno.size_hint, TwoDARowCountHint):
         size_hint_value = context.twoda_row_count(anno.size_hint.twoda_name)
         if val is None:
             raise ValueError(f"TwoDA-row-count-sized field cannot be None: {ty}")
-        assert (
-            len(val) == size_hint_value
-        ), f"Expected TwoDA row count {size_hint_value}, got {len(val)}"
+        assert len(val) == size_hint_value, (
+            f"Expected TwoDA row count {size_hint_value}, got {len(val)}"
+        )
     elif isinstance(anno.size_hint, BuildSizeHint):
         sh = anno.size_hint
         size_hint_value = (
@@ -386,9 +386,9 @@ def write_annotated_value(val: Any, ty: type, wr: Writer, context: Context) -> N
         )
         if val is None:
             raise ValueError(f"Build-size-hinted field cannot be None: {ty}")
-        assert (
-            len(val) == size_hint_value
-        ), f"Expected build-dependent size {size_hint_value}, got {len(val)}"
+        assert len(val) == size_hint_value, (
+            f"Expected build-dependent size {size_hint_value}, got {len(val)}"
+        )
     elif isinstance(anno.size_hint, (ComputedMultiplySizeHint, ComputedAddSizeHint)):
         if (
             anno.size_hint.field1 not in context.fields
