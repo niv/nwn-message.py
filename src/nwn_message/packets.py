@@ -363,7 +363,7 @@ class BNDR(Packet, head=b"BNDR"):
         wr.write_u16(self.port_number)
         wr.write_str_lp32(self.game_details)
         wr.write_str_lp32(self.module_description)
-        wr.write_str_lp32(self.build or context.peer.our_version.build)
+        wr.write_str_lp32(self.build or str(context.peer.our_version.build))
         wr.write_i16(self.game_type)
         return wr.getvalue()
 
