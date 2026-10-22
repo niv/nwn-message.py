@@ -16,6 +16,7 @@ from ._annotation import (
     ComputedMultiplySizeHint,
     FixedSizeHint,
     MessageType,
+    QuantFloat,
     SizePrefix,
     Tagged,
     TwoDARowCountHint,
@@ -335,7 +336,16 @@ def read_annotated_value(ty, rd: Reader, context: Context, if_missing: Any) -> A
     if effective_message_type is None:
         raise NotImplementedError(f"No message type specified for {ty}")
 
-    return rd.read_typed(effective_message_type)
+    if anno.float_bits is not None:
+        if isinstance(anno.float_bits, QuantFloat):
+            return rd.read_float(
+                multiplier=anno.float_bits.multiplier, bits=anno.float_bits.bits
+            )
+        return rd.read_float_lim(
+            mn=anno.float_bits.min, mx=anno.float_bits.max, bits=anno.float_bits.bits
+        )
+
+    return rd.read_typed(effective_message_type, bits=anno.bits)
 
 
 def write_annotated_value(val: Any, ty: type, wr: Writer, context: Context) -> None:
@@ -474,7 +484,21 @@ def write_annotated_value(val: Any, ty: type, wr: Writer, context: Context) -> N
     if effective_message_type is None:
         raise NotImplementedError(f"No message type specified for {ty}")
 
-    wr.write_typed(val, effective_message_type)
+    if anno.float_bits is not None:
+        if isinstance(anno.float_bits, QuantFloat):
+            wr.write_float(
+                val, multiplier=anno.float_bits.multiplier, bits=anno.float_bits.bits
+            )
+            return
+        wr.write_float_lim(
+            val,
+            mn=anno.float_bits.min,
+            mx=anno.float_bits.max,
+            bits=anno.float_bits.bits,
+        )
+        return
+
+    wr.write_typed(val, effective_message_type, bits=anno.bits)
 
 
 def read_dataclass(cls, rd: Reader, context: Context) -> Any:
