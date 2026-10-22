@@ -330,7 +330,7 @@ def read_annotated_value(ty, rd: Reader, context: Context, if_missing: Any) -> A
         return rd.read_locstr()
 
     if anno.real_type is bytes:
-        return rd.read_voidptr()
+        return rd.read_voidptr(size=size_hint_value)
 
     if effective_message_type is None:
         raise NotImplementedError(f"No message type specified for {ty}")
