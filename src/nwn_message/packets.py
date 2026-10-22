@@ -72,24 +72,26 @@ class BNES(Packet, head=b"BNES"):
 class BNER(Packet, head=b"BNER"):
     enumerate_type: EnumerateType
     session_name: str
+    port_number: int = 5121
 
     @classmethod
     def parse(cls, reader: PacketReader, context: Context) -> Self:
         _always_u = reader.read_bytes(1)
         if _always_u != b"U":
             raise ValueError(f"Expected 'U' at start of BNER packet, got {_always_u!r}")
-        _port = reader.read_u16()
+        port_number = reader.read_u16()
         enumerate_type = EnumerateType(reader.read_u8())
         session_name = reader.read_lp8()
         return cls(
             enumerate_type=enumerate_type,
             session_name=session_name.decode(get_codepage()).strip("\x00"),
+            port_number=port_number,
         )
 
     def dump(self, context: Context) -> bytes:
         wr = PacketWriter(self.HEAD)
         wr.write_bytes(b"U")
-        wr.write_u16(5121)
+        wr.write_u16(self.port_number)
         wr.write_u8(self.enumerate_type.value)
         wr.write_str_lp8(self.session_name)
         return wr.getvalue()
