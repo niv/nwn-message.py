@@ -64,19 +64,36 @@ class OrientationUpdate:
     lock_on: bool = False
     lock_target: int | None = None  # ObjectId when lock_on=True
 
+    # Wire precisions, mirroring include/msgplayermessages.h:
+    #   UPDATE_OBJECT_BEARING_MULTIPLIER / _PRECISION
+    #   UPDATE_OBJECT_ORIENTATION_MINIMUM / _MAXIMUM / _PRECISION
+    _BEARING_MULTIPLIER = 10.0
+    _BEARING_BITS = 12
+    _ORIENTATION_MIN = -2.0
+    _ORIENTATION_MAX = 2.0
+    _ORIENTATION_BITS = 16
+
     @classmethod
     def read(
         cls, rd: m.Reader, context: Context, *, creature: bool = True
     ) -> "OrientationUpdate":
         full = rd.read_bool()
         if not full:
-            bearing = rd.read_float()
+            bearing = rd.read_float(
+                multiplier=cls._BEARING_MULTIPLIER, bits=cls._BEARING_BITS
+            )
             ox = oy = oz = None
         else:
             bearing = None
-            ox = rd.read_float()
-            oy = rd.read_float()
-            oz = rd.read_float()
+            ox = rd.read_float_lim(
+                cls._ORIENTATION_MIN, cls._ORIENTATION_MAX, cls._ORIENTATION_BITS
+            )
+            oy = rd.read_float_lim(
+                cls._ORIENTATION_MIN, cls._ORIENTATION_MAX, cls._ORIENTATION_BITS
+            )
+            oz = rd.read_float_lim(
+                cls._ORIENTATION_MIN, cls._ORIENTATION_MAX, cls._ORIENTATION_BITS
+            )
         lock_on = False
         lock_target = None
         if creature:
@@ -95,11 +112,19 @@ class OrientationUpdate:
     def write(self, wr: m.Writer, context: Context) -> None:
         wr.write_bool(self.full)
         if not self.full:
-            wr.write_float(self.bearing)
+            wr.write_float(
+                self.bearing, multiplier=self._BEARING_MULTIPLIER, bits=self._BEARING_BITS
+            )
         else:
-            wr.write_float(self.ox)
-            wr.write_float(self.oy)
-            wr.write_float(self.oz)
+            wr.write_float_lim(
+                self.ox, self._ORIENTATION_MIN, self._ORIENTATION_MAX, self._ORIENTATION_BITS
+            )
+            wr.write_float_lim(
+                self.oy, self._ORIENTATION_MIN, self._ORIENTATION_MAX, self._ORIENTATION_BITS
+            )
+            wr.write_float_lim(
+                self.oz, self._ORIENTATION_MIN, self._ORIENTATION_MAX, self._ORIENTATION_BITS
+            )
         # lock_on/lock_target only written in creature context;
         # generic objects handle orientation inline in their own write().
         wr.write_bool(self.lock_on)
@@ -438,7 +463,12 @@ class GameObjUpdateObjListUpdateGeneric(GameObjUpdateObjListUpdate):
         }
 
         if flags & F.OBJECT_POSITION_FLAG:
-            data["position"] = (rd.read_float(), rd.read_float(), rd.read_float())
+            # Same precisions as PositionUpdate / _PositionUpdate.
+            data["position"] = (
+                rd.read_float(multiplier=100.0, bits=16),
+                rd.read_float(multiplier=100.0, bits=16),
+                rd.read_float_lim(-20.0, 320.0, 18),
+            )
 
         if flags & F.OBJECT_ORIENTATION_FLAG:
             # Generic objects do NOT have lock_on/lock_target (creature-only).
