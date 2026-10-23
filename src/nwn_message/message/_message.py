@@ -313,7 +313,7 @@ def read_annotated_value(ty, rd: Reader, context: Context, if_missing: Any) -> A
     if isinstance(anno.real_type, type) and issubclass(anno.real_type, Enum):
         if effective_message_type is None:
             raise NotImplementedError(f"Enum without message type: {ty}")
-        raw = rd.read_typed(effective_message_type)
+        raw = rd.read_typed(effective_message_type, bits=anno.bits)
         return anno.real_type(raw)
 
     if get_origin(anno.real_type) is list:
@@ -458,7 +458,7 @@ def write_annotated_value(val: Any, ty: type, wr: Writer, context: Context) -> N
     if isinstance(anno.real_type, type) and issubclass(anno.real_type, Enum):
         if effective_message_type is None:
             raise NotImplementedError(f"Enum without message type: {ty}")
-        wr.write_typed(val.value, effective_message_type)
+        wr.write_typed(val.value, effective_message_type, bits=anno.bits)
         return
 
     if get_origin(anno.real_type) is list:
