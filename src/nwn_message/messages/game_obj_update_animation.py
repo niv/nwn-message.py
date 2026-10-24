@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from ..context import Context
 from .. import message as m
 from ..message._annotation import IfEq, MessageType, Bits
+from .game_obj_update_shared import XYPOSITION_BITS, XYPOSITION_MULTIPLIER
 
 ANIM_CONJURE_1: int = 15
 ANIM_CONJURE_2: int = 16
@@ -139,8 +140,12 @@ class AnimPathData:
             if drive:
                 slide = rd.read_float()
             for _ in range(num_wp):
-                x = rd.read_float()
-                y = rd.read_float()
+                x = rd.read_float(
+                    multiplier=XYPOSITION_MULTIPLIER, bits=XYPOSITION_BITS
+                )
+                y = rd.read_float(
+                    multiplier=XYPOSITION_MULTIPLIER, bits=XYPOSITION_BITS
+                )
                 wps.append((x, y))
 
         return cls(

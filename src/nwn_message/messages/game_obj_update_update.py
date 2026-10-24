@@ -15,6 +15,8 @@ from .game_obj_update_shared import (
     TextBubbleOverrideType,
     UiDiscoveryMask,
     VisualEffectUpdate,
+    XYPOSITION_BITS,
+    XYPOSITION_MULTIPLIER,
 )
 
 logger = logging.getLogger(__name__)
@@ -247,7 +249,13 @@ class CreatureWaypointUpdate:
             drive_mode = rd.read_bool()
             if drive_mode:
                 drive_mode_factor = rd.read_float()
-        waypoints = [(rd.read_float(), rd.read_float()) for _ in range(num)]
+        waypoints = [
+            (
+                rd.read_float(multiplier=XYPOSITION_MULTIPLIER, bits=XYPOSITION_BITS),
+                rd.read_float(multiplier=XYPOSITION_MULTIPLIER, bits=XYPOSITION_BITS),
+            )
+            for _ in range(num)
+        ]
         return cls(
             num_waypoints=num,
             drive_mode=drive_mode,
@@ -262,8 +270,12 @@ class CreatureWaypointUpdate:
             if self.drive_mode:
                 wr.write_float(self.drive_mode_factor)
         for x, y in self.waypoints:
-            wr.write_float(x)
-            wr.write_float(y)
+            wr.write_float(
+                x, multiplier=XYPOSITION_MULTIPLIER, bits=XYPOSITION_BITS
+            )
+            wr.write_float(
+                y, multiplier=XYPOSITION_MULTIPLIER, bits=XYPOSITION_BITS
+            )
 
 
 F = GameObjUpdateType  # alias for brevity

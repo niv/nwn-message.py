@@ -6,6 +6,10 @@ from .. import message as m
 from ..message._annotation import IfTwoDA
 from ..net_types import VisualTransformData
 
+#: Waypoint and object-position quantisation (UPDATE_OBJECT_XYPOSITION_*).
+XYPOSITION_MULTIPLIER = 100.0
+XYPOSITION_BITS = 16
+
 
 @dataclass(kw_only=True)
 class VisualEffectUpdate:
