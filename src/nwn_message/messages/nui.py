@@ -14,7 +14,7 @@ class NuiCreateWindow(m.Message):
     window_id: m.String
     type: m.Int
     resref: Annotated[m.ResRef, m.IfEq("type", 0)] = ""
-    data: Annotated[m.Json | None, m.IfEq("type", 1)] = None
+    data: Annotated[m.Json, m.IfEq("type", 1)] = None
 
 
 @dataclass(kw_only=True)

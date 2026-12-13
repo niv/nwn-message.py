@@ -88,13 +88,19 @@ class OrientationUpdate:
         else:
             bearing = None
             ox = rd.read_float_lim(
-                cls._ORIENTATION_MIN, cls._ORIENTATION_MAX, cls._ORIENTATION_BITS
+                cls._ORIENTATION_MIN,
+                cls._ORIENTATION_MAX,
+                bits=cls._ORIENTATION_BITS,
             )
             oy = rd.read_float_lim(
-                cls._ORIENTATION_MIN, cls._ORIENTATION_MAX, cls._ORIENTATION_BITS
+                cls._ORIENTATION_MIN,
+                cls._ORIENTATION_MAX,
+                bits=cls._ORIENTATION_BITS,
             )
             oz = rd.read_float_lim(
-                cls._ORIENTATION_MIN, cls._ORIENTATION_MAX, cls._ORIENTATION_BITS
+                cls._ORIENTATION_MIN,
+                cls._ORIENTATION_MAX,
+                bits=cls._ORIENTATION_BITS,
             )
         lock_on = False
         lock_target = None
@@ -119,13 +125,22 @@ class OrientationUpdate:
             )
         else:
             wr.write_float_lim(
-                self.ox, self._ORIENTATION_MIN, self._ORIENTATION_MAX, self._ORIENTATION_BITS
+                self.ox,
+                self._ORIENTATION_MIN,
+                self._ORIENTATION_MAX,
+                bits=self._ORIENTATION_BITS,
             )
             wr.write_float_lim(
-                self.oy, self._ORIENTATION_MIN, self._ORIENTATION_MAX, self._ORIENTATION_BITS
+                self.oy,
+                self._ORIENTATION_MIN,
+                self._ORIENTATION_MAX,
+                bits=self._ORIENTATION_BITS,
             )
             wr.write_float_lim(
-                self.oz, self._ORIENTATION_MIN, self._ORIENTATION_MAX, self._ORIENTATION_BITS
+                self.oz,
+                self._ORIENTATION_MIN,
+                self._ORIENTATION_MAX,
+                bits=self._ORIENTATION_BITS,
             )
         # lock_on/lock_target only written in creature context;
         # generic objects handle orientation inline in their own write().
