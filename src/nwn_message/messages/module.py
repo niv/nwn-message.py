@@ -65,9 +65,10 @@ class ModuleTime(m.Message):
         YEAR = 0x10
 
     flags: Annotated[_F, m.MessageType.BYTE]
-    time_of_day_state: Annotated[m.Byte, m.IfFlag("flags", _F.STATE)]
+    time_of_day_state: Annotated[
+        TimeOfDayState, m.MessageType.BYTE, m.IfFlag("flags", _F.STATE)
+    ]
     time_into_transition: Annotated[
-        TimeOfDayState,
         m.Dword,
         m.IfFlag("flags", _F.STATE),
         m.IfIn("time_of_day_state", {3, 4}),
