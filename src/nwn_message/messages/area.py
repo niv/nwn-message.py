@@ -272,7 +272,7 @@ class AreaRecomputeStaticLighting(m.Message):
 
     @dataclass(kw_only=True)
     class TileChange:
-        type: Annotated[TileChangeType, m.Char]
+        type: Annotated[TileChangeType, m.MessageType.CHAR]
         x: m.Byte
         y: m.Byte
         main1: Annotated[m.Byte, m.IfNotEq("type", 83)]
